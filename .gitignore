@@ -25,6 +25,8 @@ coverage/
 .turbo
 .eslintcache
 
+# stitch
+
 stitch_design/
 stitch_retro_aesthetic_animated_dark.zip
 zip
