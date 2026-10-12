@@ -1,3 +1,9 @@
+---
+title: "How We hacked the vending machine"
+date: "2026-10-12"
+description: "So I Spent a Month Breaking Vendiman's Vending Machines this is a friendly writeup of how I found 28 vulnerabilities in a vending machine platform, complete with code, curiosity, and one accidental database write. "
+---
+
 # So I Spent a Month Breaking Vendiman's Vending Machines
 > A friendly writeup of how I found 28 vulnerabilities in a vending machine platform, complete with code, curiosity, and one accidental database write.
 > **Publication note:** Target hostnames, script identifiers, employee addresses, secrets, and precise customer locations have been redacted in this version. Verify authorization and coordinate disclosure before publishing technical details.
