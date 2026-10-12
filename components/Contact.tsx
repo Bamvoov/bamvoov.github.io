@@ -125,10 +125,10 @@ export default function Contact() {
             {/* Resume */}
             <div className="mt-6 pt-4 border-t border-[var(--bg-3)]/20">
               <p className="text-xs text-[var(--muted)] mb-2">
-                <span className="text-[var(--accent-secondary)]">wget</span> satvik.dev/resume-3.pdf
+                <span className="text-[var(--accent-secondary)]">wget</span> satvik.dev/Satvik-Resume.pdf
               </p>
               <a
-                href={`${router.basePath || ""}/resume-3.pdf`}
+                href={`${router.basePath || ""}/Satvik-Resume.pdf`}
                 download
                 className="inline-block px-3 py-1.5 border border-[var(--accent)] text-[var(--accent)] font-mono text-xs tracking-wide hover:bg-[var(--accent)]/20 transition-colors"
               >
