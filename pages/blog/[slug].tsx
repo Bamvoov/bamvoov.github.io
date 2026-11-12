@@ -36,13 +36,17 @@ export default function Post({ theme, setTheme, postData }: PostProps) {
             </div>
             
             <div 
-              className="prose prose-stone max-w-none font-sans text-text-color leading-relaxed
+              className={`prose max-w-none font-sans text-text-color leading-relaxed
+                ${theme === "dark" ? "prose-invert" : "prose-stone"}
                 prose-headings:font-mono prose-headings:text-text-color
+                prose-p:text-text-color
+                prose-li:text-text-color prose-li:marker:text-accent
+                prose-blockquote:text-text-color prose-blockquote:border-accent
                 prose-a:text-accent-secondary prose-a:underline prose-a:decoration-accent-secondary/40 hover:prose-a:decoration-accent-secondary
                 prose-strong:text-text-color prose-strong:font-semibold
                 prose-code:text-accent prose-code:bg-bg-2 prose-code:px-1 prose-code:py-0.5 prose-code:text-sm prose-code:font-mono
                 prose-pre:bg-bg-2 prose-pre:border prose-pre:border-bg-3/40
-                prose-li:marker:text-accent"
+                prose-hr:border-bg-3`}
               dangerouslySetInnerHTML={{ __html: postData.htmlContent }} 
             />
           </article>

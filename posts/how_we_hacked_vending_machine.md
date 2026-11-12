@@ -1,7 +1,7 @@
 ---
 title: "How We hacked the vending machine"
 date: "2026-10-12"
-description: "So I Spent a Month Breaking Vendiman's Vending Machines this is a friendly writeup of how I found 28 vulnerabilities in a vending machine platform, complete with code, curiosity, and one accidental database write. "
+description: "So We Spent a Month Breaking Vendiman's Vending Machines this is a friendly writeup of how I found 28 vulnerabilities in a vending machine platform, complete with code, curiosity, and one accidental database write. "
 ---
 
 # So I Spent a Month Breaking Vendiman's Vending Machines
