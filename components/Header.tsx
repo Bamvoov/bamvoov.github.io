@@ -13,8 +13,8 @@ export default function Header({ theme, setTheme }: HeaderProps) {
       {/* LEFT: Logo */}
       <Link href="/" className="flex items-center gap-1.5 text-muted hover:text-text-color transition-colors z-10">
         <span className="text-bg-3">/</span>
-        <span className="text-text-color font-bold hidden sm:inline">satvik_srivastava</span>
-        <span className="text-text-color font-bold sm:hidden">satvik</span>
+        <span className="text-text-color font-bold hidden sm:inline"></span>
+        <span className="text-text-color font-bold sm:hidden"></span>
       </Link>
 
       {/* CENTER: Nav Links */}
