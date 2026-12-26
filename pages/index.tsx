@@ -1,4 +1,4 @@
-import type { NextPage } from "next";
+import type { GetStaticProps, NextPage } from "next";
 import Head from "next/head";
 import { useRouter } from "next/router";
 
@@ -8,44 +8,54 @@ import About from "../components/About";
 import Projects from "../components/Projects";
 import Contact from "../components/Contact";
 import { SAMPLE_PROJECTS } from "../data/projects";
-import { Project } from "../types";
+import { getSortedPostsData, PostSummary } from "../lib/posts";
 
-const Home: NextPage<any> = ({ theme, setTheme }) => {
+type HomeProps = {
+  theme?: "light" | "dark";
+  setTheme?: (t: "light" | "dark") => void;
+  latestPost?: PostSummary | null;
+};
+
+const Home: NextPage<HomeProps> = ({ theme, setTheme, latestPost }) => {
   const router = useRouter();
+  const basePath = router?.basePath || "";
 
   return (
     <>
       <Head>
         <title>Satvik Srivastava</title>
-        <meta name="description" content="me on this huge ass web" />
-        <link rel="icon" href={`${router.basePath || ""}/azumanga-daioh-osaka-helmet.gif`} />
+        <meta name="description" content="Satvik Srivastava - CS student, builder, security tinkerer" />
+        <link rel="icon" href={`${basePath}/azumanga-daioh-osaka-helmet.gif`} />
       </Head>
 
-      <div className="min-h-screen">
+      <div className="min-h-screen flex flex-col bg-bg-1 text-text-color">
         <Header theme={theme} setTheme={setTheme} />
 
-        {/* Main Content (light bg) */}
-        <main className="max-w-5xl mx-auto px-6 pt-20 pb-16">
-          <Hero />
+        <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-16">
+          <Hero latestPost={latestPost} />
           <About />
           <Projects projects={SAMPLE_PROJECTS} />
+          <Contact />
         </main>
 
-        {/* Contact Section (dark bg - full width) */}
-        <Contact />
-
-        {/* Footer */}
-        <footer className="bg-contact-bg text-contact-text border-t border-[var(--bg-3)]/10">
-          <div className="max-w-5xl mx-auto px-6 py-4 flex flex-col sm:flex-row items-center justify-between font-mono text-xs text-[var(--muted)]">
-            <p>toes reached. </p>
-            <div className="flex items-center gap-4 mt-2 sm:mt-0">
-              <span>"what to write here ??"</span>
-            </div>
+        <footer className="border-t-2 border-border-strong bg-bg-2">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 font-pixel text-[10px] text-muted uppercase">
+            <span>satvik srivastava</span>
+            <span>toes reached // end of tape</span>
           </div>
         </footer>
       </div>
     </>
   );
+};
+
+export const getStaticProps: GetStaticProps = async () => {
+  const posts = getSortedPostsData();
+  return {
+    props: {
+      latestPost: posts[0] || null,
+    },
+  };
 };
 
 export default Home;

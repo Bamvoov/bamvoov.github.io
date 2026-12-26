@@ -1,25 +1,24 @@
 import "../styles/globals.css";
 import type { AppProps } from "next/app";
 import { useEffect, useState } from "react";
-import Loader from "../components/Loader";
 
 function MyApp({ Component, pageProps }: AppProps) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
-    document.documentElement.setAttribute(
-      "data-theme",
-      theme === "dark" ? "dark" : "light"
-    );
+    const saved = window.localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark") {
+      setTheme(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    const mode = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", mode);
+    window.localStorage.setItem("theme", mode);
   }, [theme]);
 
-  return (
-    <>
-      <Loader />
-      {/* App content */}
-      <Component {...pageProps} theme={theme} setTheme={setTheme} />
-    </>
-  );
+  return <Component {...pageProps} theme={theme} setTheme={setTheme} />;
 }
 
 export default MyApp;

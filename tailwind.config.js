@@ -9,29 +9,26 @@ module.exports = {
   theme: {
     extend: {
       borderRadius: {
-        '2xl': '1rem',
-        '3xl': '1.5rem',
+        none: '0px',
+        DEFAULT: '0px',
       },
       colors: {
         'bg-1': 'var(--bg-1)',
         'bg-2': 'var(--bg-2)',
         'bg-3': 'var(--bg-3)',
+        'border-strong': 'var(--border-strong)',
         'accent': 'var(--accent)',
+        'accent-fg': 'var(--accent-fg)',
         'accent-secondary': 'var(--accent-secondary)',
         'muted': 'var(--muted)',
         'text-color': 'var(--text)',
-        'contact-bg': 'var(--contact-bg)',
-        'contact-text': 'var(--contact-text)',
       },
       fontFamily: {
-        mono: ['"Space Mono"', 'monospace'],
-        sans: ['"Inter"', 'sans-serif'],
-        display: ['"Instrument Serif"', 'serif'],
+        pixel: ['"Silkscreen"', 'monospace'],
+        display: ['"Press Start 2P"', '"Silkscreen"', 'monospace'],
+        mono: ['"IBM Plex Mono"', 'monospace'],
+        sans: ['"IBM Plex Mono"', 'monospace'],
       },
-      spacing: {
-        '9': '2.25rem',
-        '13': '3.25rem'
-      }
     }
   },
   plugins: [

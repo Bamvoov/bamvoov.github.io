@@ -5,7 +5,7 @@ description: "So We Spent a Month Breaking Vendiman's Vending Machines this is a
 ---
 
 # So I Spent a Month Breaking Vendiman's Vending Machines
-> A friendly writeup of how I found 28 vulnerabilities in a vending machine platform, complete with code, curiosity, and one accidental database write.
+> A friendly writeup of how we found 28 vulnerabilities in a vending machine platform, complete with code, curiosity, and one accidental database write.
 > **Publication note:** Target hostnames, script identifiers, employee addresses, secrets, and precise customer locations have been redacted in this version. Verify authorization and coordinate disclosure before publishing technical details.
 
 ## The Prequel
