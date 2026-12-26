@@ -4,12 +4,6 @@ import matter from 'gray-matter';
 
 const postsDirectory = path.join(process.cwd(), 'posts');
 const blogImagesRoot = path.join(process.cwd(), 'public', 'blog-images');
-const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
-
-export type PostImage = {
-  src: string;
-  caption?: string;
-};
 
 export type PostSummary = {
   slug: string;
@@ -20,7 +14,6 @@ export type PostSummary = {
 };
 
 export type PostData = PostSummary & {
-  images: PostImage[];
   content: string;
 };
 
@@ -52,7 +45,7 @@ function getDateTimestamp(dateStr: string): number {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
-function normalizeImagePath(slug: string, rawSrc: string): string {
+export function normalizeImagePath(slug: string, rawSrc: string): string {
   const trimmed = rawSrc.trim();
   if (!trimmed) return '';
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('/')) {
@@ -65,51 +58,15 @@ function normalizeImagePath(slug: string, rawSrc: string): string {
   return `/blog-images/${trimmed}`;
 }
 
-export function getPostImages(slug: string, frontmatterImages: unknown): PostImage[] {
-  const results: PostImage[] = [];
-  const seen = new Set<string>();
+export function extractInlineImagePaths(slug: string, content: string): Set<string> {
+  const paths = new Set<string>();
+  const mdImgRe = /!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
-  if (Array.isArray(frontmatterImages)) {
-    for (const item of frontmatterImages) {
-      if (typeof item === 'string') {
-        const src = normalizeImagePath(slug, item);
-        if (src && !seen.has(src)) {
-          seen.add(src);
-          results.push({ src });
-        }
-      } else if (item && typeof item === 'object' && typeof (item as { src?: unknown }).src === 'string') {
-        const obj = item as { src: string; caption?: unknown };
-        const src = normalizeImagePath(slug, obj.src);
-        if (src && !seen.has(src)) {
-          seen.add(src);
-          const entry: PostImage = { src };
-          if (typeof obj.caption === 'string' && obj.caption.trim()) {
-            entry.caption = obj.caption.trim();
-          }
-          results.push(entry);
-        }
-      }
-    }
+  for (const match of content.matchAll(mdImgRe)) {
+    const normalized = normalizeImagePath(slug, match[1]);
+    if (normalized) paths.add(normalized);
   }
-
-  // Auto-discover any images dropped into public/blog-images/<slug>/
-  const postImageDir = path.join(blogImagesRoot, slug);
-  if (fs.existsSync(postImageDir)) {
-    const files = fs
-      .readdirSync(postImageDir)
-      .filter((name) => IMAGE_EXTENSIONS.has(path.extname(name).toLowerCase()))
-      .sort();
-
-    for (const file of files) {
-      const src = `/blog-images/${slug}/${file}`;
-      if (!seen.has(src)) {
-        seen.add(src);
-        results.push({ src });
-      }
-    }
-  }
-
-  return results;
+  return paths;
 }
 
 export function getSortedPostsData(): PostSummary[] {
@@ -121,14 +78,14 @@ export function getSortedPostsData(): PostSummary[] {
     const fileContents = fs.readFileSync(fullPath, 'utf8');
     const matterResult = matter(fileContents);
     const date = normalizeDate(matterResult.data.date);
-    const images = getPostImages(slug, matterResult.data.images);
+    const inlinePaths = extractInlineImagePaths(slug, matterResult.content);
 
     return {
       slug,
       title: matterResult.data.title ? String(matterResult.data.title) : slug,
       date,
       description: matterResult.data.description ? String(matterResult.data.description).trim() : '',
-      imageCount: images.length,
+      imageCount: inlinePaths.size,
       _dateTs: getDateTimestamp(date),
       _mtime: stat.mtimeMs,
     };
@@ -158,15 +115,14 @@ export async function getPostData(slug: string): Promise<PostData> {
   const fileContents = fs.readFileSync(fullPath, 'utf8');
   const matterResult = matter(fileContents);
   const date = normalizeDate(matterResult.data.date);
-  const images = getPostImages(slug, matterResult.data.images);
+  const inlinePaths = extractInlineImagePaths(slug, matterResult.content);
 
   return {
     slug,
     title: matterResult.data.title ? String(matterResult.data.title) : slug,
     date,
     description: matterResult.data.description ? String(matterResult.data.description).trim() : '',
-    images,
-    imageCount: images.length,
+    imageCount: inlinePaths.size,
     content: matterResult.content,
   };
 }

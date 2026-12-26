@@ -2,17 +2,40 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { GetStaticProps, GetStaticPaths } from "next";
-import { marked } from "marked";
+import { Marked } from "marked";
 import Header from "../../components/Header";
-import { getAllPostSlugs, getPostData, PostData } from "../../lib/posts";
+import {
+  getAllPostSlugs,
+  getPostData,
+  normalizeImagePath,
+  PostData,
+} from "../../lib/posts";
 
 type PostProps = {
-  theme: "light" | "dark";
-  setTheme: (t: "light" | "dark") => void;
   postData: PostData & { htmlContent: string };
 };
 
-export default function Post({ theme, setTheme, postData }: PostProps) {
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function getBuildBasePath(): string {
+  const isGithubActions = process.env.GITHUB_ACTIONS || false;
+  if (
+    isGithubActions &&
+    process.env.GITHUB_REPOSITORY &&
+    !process.env.GITHUB_REPOSITORY.endsWith(".github.io")
+  ) {
+    return `/${process.env.GITHUB_REPOSITORY.split("/")[1]}`;
+  }
+  return "";
+}
+
+export default function Post({ postData }: PostProps) {
   const router = useRouter();
   const basePath = router?.basePath || "";
   const pageTitle = `${postData.title} | Satvik Srivastava`;
@@ -26,7 +49,7 @@ export default function Post({ theme, setTheme, postData }: PostProps) {
       </Head>
 
       <div className="min-h-screen flex flex-col bg-bg-1 text-text-color">
-        <Header theme={theme} setTheme={setTheme} />
+        <Header />
 
         <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-16">
           <Link
@@ -59,54 +82,13 @@ export default function Post({ theme, setTheme, postData }: PostProps) {
                   prose-strong:text-text-color prose-strong:font-semibold
                   prose-code:text-accent prose-code:bg-bg-2 prose-code:px-1.5 prose-code:py-0.5 prose-code:text-xs prose-code:font-mono prose-code:before:content-none prose-code:after:content-none
                   prose-pre:bg-bg-2 prose-pre:text-text-color prose-pre:border-2 prose-pre:border-border-strong prose-pre:rounded-none
-                  prose-img:border-2 prose-img:border-border-strong prose-img:bg-bg-2 prose-img:p-1.5 prose-img:my-6 prose-img:max-w-full
+                  prose-img:border-2 prose-img:border-border-strong prose-img:bg-bg-2 prose-img:p-1.5 prose-img:my-0 prose-img:max-w-full
                   prose-table:border-2 prose-table:border-border-strong
                   prose-th:bg-bg-2 prose-th:font-pixel prose-th:text-xs prose-th:p-2 prose-th:border prose-th:border-border-strong
                   prose-td:p-2 prose-td:border prose-td:border-bg-3 prose-td:text-xs
                   prose-hr:border-border-strong"
                 dangerouslySetInnerHTML={{ __html: postData.htmlContent }}
               />
-            )}
-
-            {postData.images && postData.images.length > 0 && (
-              <section
-                aria-label="Post images"
-                className="mt-10 pt-8 border-t-2 border-border-strong"
-              >
-                <div className="flex items-center gap-4 mb-6">
-                  <h2 className="font-pixel text-xs uppercase tracking-wider text-accent whitespace-nowrap">
-                    Images
-                  </h2>
-                  <span className="h-0.5 flex-1 bg-border-strong" />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {postData.images.map((img, idx) => {
-                    const resolvedSrc =
-                      img.src.startsWith("http://") || img.src.startsWith("https://")
-                        ? img.src
-                        : `${basePath}${img.src}`;
-
-                    return (
-                      <figure
-                        key={`${img.src}-${idx}`}
-                        className="gb-panel-alt p-2 flex flex-col"
-                      >
-                        <img
-                          src={resolvedSrc}
-                          alt={img.caption || `${postData.title} image ${idx + 1}`}
-                          className="w-full h-auto object-contain bg-bg-1 border border-border-strong"
-                        />
-                        {img.caption && (
-                          <figcaption className="px-2 pt-2 font-mono text-xs text-muted">
-                            {img.caption}
-                          </figcaption>
-                        )}
-                      </figure>
-                    );
-                  })}
-                </div>
-              </section>
             )}
           </article>
         </main>
@@ -124,8 +106,31 @@ export const getStaticPaths: GetStaticPaths = async () => {
 };
 
 export const getStaticProps: GetStaticProps = async ({ params }) => {
-  const postData = await getPostData(params?.slug as string);
-  const htmlContent = await marked(postData.content);
+  const slug = params?.slug as string;
+  const postData = await getPostData(slug);
+  const buildBasePath = getBuildBasePath();
+
+  const parser = new Marked({
+    renderer: {
+      image({ href, title, text }) {
+        const normalized = normalizeImagePath(slug, href || "");
+        const resolved =
+          normalized.startsWith("http://") || normalized.startsWith("https://")
+            ? normalized
+            : `${buildBasePath}${normalized}`;
+        const altText = (text || "").trim();
+        const captionText = (title || altText).trim();
+        const imgTag = `<img src="${escapeHtmlAttr(resolved)}" alt="${escapeHtmlAttr(altText)}" class="border-2 border-border-strong bg-bg-2 p-1.5 max-w-full h-auto" />`;
+
+        if (captionText) {
+          return `<span class="block my-6 max-w-full">${imgTag}<span class="block mt-2 font-mono text-xs text-muted">${escapeHtmlAttr(captionText)}</span></span>`;
+        }
+        return `<span class="block my-6">${imgTag}</span>`;
+      },
+    },
+  });
+
+  const htmlContent = await parser.parse(postData.content);
   return {
     props: {
       postData: {

@@ -4,11 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { PixelCartridge, PixelCursor } from "./PixelSprites";
 
-type HeaderProps = {
-  theme?: "light" | "dark";
-  setTheme?: (t: "light" | "dark") => void;
-};
-
 const NAV_ITEMS = [
   { label: "about", href: "/#about", match: "/#about" },
   { label: "projects", href: "/#projects", match: "/#projects" },
@@ -16,7 +11,7 @@ const NAV_ITEMS = [
   { label: "contact", href: "/#contact", match: "/#contact" },
 ];
 
-export default function Header({ theme, setTheme }: HeaderProps) {
+export default function Header() {
   const router = useRouter();
   const pathname = router?.pathname || "/";
 
@@ -33,7 +28,7 @@ export default function Header({ theme, setTheme }: HeaderProps) {
 
         <nav
           aria-label="Primary navigation"
-          className="order-3 w-full sm:order-2 sm:w-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-muted border-t border-bg-3 pt-2 sm:border-t-0 sm:pt-0"
+          className="w-full sm:w-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-muted border-t border-bg-3 pt-2 sm:border-t-0 sm:pt-0"
         >
           {NAV_ITEMS.map((item) => {
             const isActive =
@@ -63,19 +58,6 @@ export default function Header({ theme, setTheme }: HeaderProps) {
             );
           })}
         </nav>
-
-        <div className="order-2 sm:order-3 flex items-center">
-          {setTheme && (
-            <button
-              type="button"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="px-2 py-1 border-2 border-border-strong bg-bg-2 text-text-color hover:bg-text-color hover:text-bg-1 font-pixel text-[11px] uppercase cursor-pointer"
-              aria-label="Toggle Dark Mode"
-            >
-              {theme === "dark" ? "light" : "dark"}
-            </button>
-          )}
-        </div>
       </div>
     </header>
   );

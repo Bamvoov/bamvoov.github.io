@@ -15,19 +15,6 @@
   --muted: #aeafa1;
 }
 
-[data-theme="dark"] {
-  /* Night Cartridge - Deep Olive Charcoal & Phosphor Lime */
-  --bg-1: #101510;
-  --bg-2: #182017;
-  --bg-3: #364532;
-  --border-strong: #6a8352;
-  --accent: #9bbc0f;
-  --accent-fg: #101510;
-  --accent-secondary: #8bac0f;
-  --text: #d9e4c7;
-  --muted: #8b9a7a;
-}
-
 html {
   font-size: 100%;
   scroll-behavior: auto;

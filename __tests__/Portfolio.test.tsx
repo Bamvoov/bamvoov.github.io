@@ -2,10 +2,10 @@
  * @jest-environment jsdom
  */
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import Home from '../pages/index';
-import { getPostImages, getSortedPostsData } from '../lib/posts';
+import { extractInlineImagePaths, getSortedPostsData, normalizeImagePath } from '../lib/posts';
 
 jest.mock('next/image', () => ({
   __esModule: true,
@@ -28,29 +28,20 @@ jest.mock('next/router', () => ({
   },
 }));
 
-test('renders portfolio landing page without fake loader or static nav', () => {
-  render(<Home theme="dark" setTheme={() => {}} />);
+test('renders portfolio landing page without loader, static nav, or theme toggle', () => {
+  render(<Home />);
   expect(screen.getAllByText(/Satvik/i).length).toBeGreaterThan(0);
   expect(screen.queryByText(/Starting kernel/i)).not.toBeInTheDocument();
   expect(screen.queryByRole('link', { name: /static/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Toggle Dark Mode/i })).not.toBeInTheDocument();
   expect(screen.getByText(/01\. About/i)).toBeInTheDocument();
   expect(screen.getByText(/02\. Projects/i)).toBeInTheDocument();
   expect(screen.getByText(/03\. Contact/i)).toBeInTheDocument();
 });
 
-test('toggles theme cleanly', () => {
-  const setTheme = jest.fn();
-  render(<Home theme="dark" setTheme={setTheme} />);
-  const toggleBtn = screen.getByRole('button', { name: /Toggle Dark Mode/i });
-  fireEvent.click(toggleBtn);
-  expect(setTheme).toHaveBeenCalledWith('light');
-});
-
 test('renders latest blog card when latestPost is provided', () => {
   render(
     <Home
-      theme="light"
-      setTheme={() => {}}
       latestPost={{
         slug: 'test-post',
         title: 'Sample Writeup',
@@ -72,13 +63,15 @@ test('sorts newest blog post first', () => {
   expect(posts[0].slug).toBe('gamejam_experience');
 });
 
-test('normalizes frontmatter blog images', () => {
-  const images = getPostImages('gamejam_experience', [
-    '/blog-images/win.png',
-    { src: 'team.jpg', caption: 'winners' },
-  ]);
-  expect(images).toEqual([
-    { src: '/blog-images/win.png' },
-    { src: '/blog-images/team.jpg', caption: 'winners' },
-  ]);
+test('resolves only explicit markdown image tags', () => {
+  expect(normalizeImagePath('gamejam_experience', 'gamejam.jpg')).toBe(
+    '/blog-images/gamejam_experience/gamejam.jpg'
+  );
+  expect(normalizeImagePath('__test_slug__', 'demo.png')).toBe('/blog-images/demo.png');
+
+  const inline = extractInlineImagePaths(
+    'gamejam_experience',
+    '![Winning moment at Game Jam Hyderabad](gamejam.jpg)'
+  );
+  expect(Array.from(inline)).toEqual(['/blog-images/gamejam_experience/gamejam.jpg']);
 });

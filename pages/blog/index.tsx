@@ -7,12 +7,10 @@ import { PixelCursor } from "../../components/PixelSprites";
 import { getSortedPostsData, PostSummary } from "../../lib/posts";
 
 type BlogProps = {
-  theme: "light" | "dark";
-  setTheme: (t: "light" | "dark") => void;
   allPostsData: PostSummary[];
 };
 
-export default function Blog({ theme, setTheme, allPostsData }: BlogProps) {
+export default function Blog({ allPostsData }: BlogProps) {
   const router = useRouter();
   const basePath = router?.basePath || "";
 
@@ -25,7 +23,7 @@ export default function Blog({ theme, setTheme, allPostsData }: BlogProps) {
       </Head>
 
       <div className="min-h-screen flex flex-col bg-bg-1 text-text-color">
-        <Header theme={theme} setTheme={setTheme} />
+        <Header />
 
         <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-16">
           <div className="mb-10">

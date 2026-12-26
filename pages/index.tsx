@@ -11,12 +11,10 @@ import { SAMPLE_PROJECTS } from "../data/projects";
 import { getSortedPostsData, PostSummary } from "../lib/posts";
 
 type HomeProps = {
-  theme?: "light" | "dark";
-  setTheme?: (t: "light" | "dark") => void;
   latestPost?: PostSummary | null;
 };
 
-const Home: NextPage<HomeProps> = ({ theme, setTheme, latestPost }) => {
+const Home: NextPage<HomeProps> = ({ latestPost }) => {
   const router = useRouter();
   const basePath = router?.basePath || "";
 
@@ -29,7 +27,7 @@ const Home: NextPage<HomeProps> = ({ theme, setTheme, latestPost }) => {
       </Head>
 
       <div className="min-h-screen flex flex-col bg-bg-1 text-text-color">
-        <Header theme={theme} setTheme={setTheme} />
+        <Header />
 
         <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 pt-8 pb-16">
           <Hero latestPost={latestPost} />
