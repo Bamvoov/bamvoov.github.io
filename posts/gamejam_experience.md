@@ -110,8 +110,10 @@ anyways we got some good points cause we won!!
 
 [itch.io](https://flayyy.itch.io/the-last-spark)
 
-[Team noo yaay (mf wrote my name's spelling wrong)](teamnoo.jpg)
 
 [outlook india article](https://respawn.outlookindia.com/gaming/gaming-news/outlook-respawn-game-jam-hyderabad-2026-top-3-mindsets)
+
+
+![Team noo yaay (mf wrote my name's spelling wrong)](teamnoo.jpg)
 
 ![Game Jam Hyderabad](gamejam.jpg)
