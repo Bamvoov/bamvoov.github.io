@@ -33,5 +33,14 @@ export const SAMPLE_PROJECTS: Project[] = [
     tech: [],
     demo: "",
     repo: "https://github.com/backdoors-org/webring ",
+  },
+  {
+    id: "p5",
+    title: "the last spark",
+    description: "game we build for game jam!!",
+
+    tech: [],
+    demo: "https://flayyy.itch.io/the-last-spark",
+    repo: "https://github.com/Bamvoov/the-last-spark",
   }
 ];
