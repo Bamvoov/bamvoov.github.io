@@ -136,7 +136,7 @@ export default function Contact() {
 
             <div className="pt-3">
               <a
-                href={`${basePath}/Satvik-Resume.pdf`}
+                href={`${basePath}/SatvikSrivastavaResume.pdf`}
                 download
                 className="inline-block px-3 py-2 border-2 border-border-strong bg-accent text-accent-fg font-pixel text-xs uppercase hover:bg-text-color hover:text-bg-1"
               >
